@@ -1,11 +1,17 @@
-# appnq
+# Pine Script Collection
 
-because tradingview sucks now
+A growing collection of Pine Script indicators and tools for TradingView. Each script is standalone and can be used or adapted independently.
 
-appnq Levels marks key ICT levels on NQ/MNQ: the 7-9 dealing range in octants, the RTH ORG CE, the NWOG, macro windows with their highs and lows, and previous session highs and lows.
+## Scripts
 
-Claimed macro and session levels stay on the chart as faded dotted lines. Built for 5-minute charts and lower, and it works in any chart timezone.
+### [appnq Levels](appnq.pine)
 
-## Usage
+Marks key ICT levels on NQ/MNQ: 7–9 dealing-range octants, RTH ORG CE, NWOG, macro-window highs and lows, and previous-session highs and lows. Claimed macro and session levels remain as faded dotted lines. Designed for 5-minute charts and lower, and works with any chart timezone.
 
-Open `appnq.pine` in TradingView's Pine Editor and add it to your chart. The indicator is designed for intraday charts at 5 minutes or lower.
+## Using a script
+
+Open the `.pine` file you want in TradingView's Pine Editor, then add it to a chart. Check each script's inputs and any chart/timeframe requirements in its source before use.
+
+## Adding scripts
+
+Keep each indicator or tool in its own `.pine` file. Add a short entry under **Scripts** describing what it does and any important usage requirements. Keep script-specific instructions with that script rather than making the repository documentation depend on a single indicator.
