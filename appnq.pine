@@ -1,0 +1,367 @@
+//@version=6
+indicator("appnq | DR Octants + RTH ORG CE + NWOG + Macros", "appnq levels", overlay = true, max_lines_count = 500, max_labels_count = 500, max_boxes_count = 500)
+
+// Every time below is New York time, so the chart can be set to any timezone (DST is handled).
+string TZ = "America/New_York"
+
+// ───────────── Inputs ─────────────
+string G1 = "7-9 Dealing Range (New York time)"
+bool   showDR  = input.bool(true, "Show octants", group = G1)
+string drSess  = input.session("0700-0900", "Window (0700-0900 NY = 6-8 CT)", group = G1)
+color  drCol   = input.color(#9a87c0, "Octant color", group = G1)
+color  drMid   = input.color(#5e4b7e, "0.5 color", group = G1)
+
+string G2 = "RTH Opening Range Gap"
+bool   showORG  = input.bool(true, "Show RTH ORG CE", group = G2)
+bool   orgEdges = input.bool(false, "Also show gap edges", group = G2)
+int    orgDays  = input.int(7, "Calendar days to keep", minval = 1, maxval = 60, group = G2)
+color  orgCol   = input.color(#ff0000, "CE color", group = G2)
+
+string G3 = "NWOG"
+bool   showNW = input.bool(true, "Show NWOG", group = G3)
+int    nwWeeks = input.int(2, "Weeks to keep", minval = 1, maxval = 20, group = G3)
+color  nwCol  = input.color(#9a87c0, "NWOG color", group = G3)
+
+string G4 = "Macros (New York time)"
+bool   showMac  = input.bool(true, "Show macros", group = G4)
+bool   showFut  = input.bool(true, "Show upcoming slices", group = G4)
+color  sliceCol = input.color(#8fc9a3, "Slice color", group = G4)
+
+on1 = input.bool(false, "", group = G4, inline = "m1")
+n1  = input.string("London 1", "", group = G4, inline = "m1")
+s1  = input.session("0233-0300", "", group = G4, inline = "m1")
+c1  = input.color(#5b8399, "", group = G4, inline = "m1")
+on2 = input.bool(false, "", group = G4, inline = "m2")
+n2  = input.string("London 2", "", group = G4, inline = "m2")
+s2  = input.session("0403-0430", "", group = G4, inline = "m2")
+c2  = input.color(#5b8399, "", group = G4, inline = "m2")
+on3 = input.bool(true, "", group = G4, inline = "m3")
+n3  = input.string("Pre-Market", "", group = G4, inline = "m3")
+s3  = input.session("0750-0810", "", group = G4, inline = "m3")
+c3  = input.color(#c8a964, "", group = G4, inline = "m3")
+on4 = input.bool(true, "", group = G4, inline = "m4")
+n4  = input.string("8:50", "", group = G4, inline = "m4")
+s4  = input.session("0850-0910", "", group = G4, inline = "m4")
+c4  = input.color(#8fc9a3, "", group = G4, inline = "m4")
+on5 = input.bool(true, "", group = G4, inline = "m5")
+n5  = input.string("NY Open", "", group = G4, inline = "m5")
+s5  = input.session("0950-1010", "", group = G4, inline = "m5")
+c5  = input.color(#8fc9a3, "", group = G4, inline = "m5")
+on6 = input.bool(true, "", group = G4, inline = "m6")
+n6  = input.string("10:50", "", group = G4, inline = "m6")
+s6  = input.session("1050-1110", "", group = G4, inline = "m6")
+c6  = input.color(#8fc9a3, "", group = G4, inline = "m6")
+on7 = input.bool(true, "", group = G4, inline = "m7")
+n7  = input.string("Lunch", "", group = G4, inline = "m7")
+s7  = input.session("1150-1210", "", group = G4, inline = "m7")
+c7  = input.color(#c77477, "", group = G4, inline = "m7")
+on8 = input.bool(true, "", group = G4, inline = "m8")
+n8  = input.string("PM", "", group = G4, inline = "m8")
+s8  = input.session("1310-1340", "", group = G4, inline = "m8")
+c8  = input.color(#9a87c0, "", group = G4, inline = "m8")
+on9 = input.bool(true, "", group = G4, inline = "m9")
+n9  = input.string("Last Hour", "", group = G4, inline = "m9")
+s9  = input.session("1515-1545", "", group = G4, inline = "m9")
+c9  = input.color(#c1c4e9, "", group = G4, inline = "m9")
+
+string G5 = "Previous session H/L (New York time)"
+bool showSes = input.bool(true, "Show session H/L", group = G5)
+a1  = input.bool(true, "", group = G5, inline = "a")
+an1 = input.string("Asia", "", group = G5, inline = "a")
+as1 = input.session("2000-0000", "", group = G5, inline = "a")
+ac1 = input.color(#5b8399, "", group = G5, inline = "a")
+a2  = input.bool(true, "", group = G5, inline = "b")
+an2 = input.string("London", "", group = G5, inline = "b")
+as2 = input.session("0200-0500", "", group = G5, inline = "b")
+ac2 = input.color(#c77477, "", group = G5, inline = "b")
+a3  = input.bool(true, "", group = G5, inline = "c")
+an3 = input.string("NY AM", "", group = G5, inline = "c")
+as3 = input.session("0930-1200", "", group = G5, inline = "c")
+ac3 = input.color(#c8a964, "", group = G5, inline = "c")
+a4  = input.bool(true, "", group = G5, inline = "d")
+an4 = input.string("NY PM", "", group = G5, inline = "d")
+as4 = input.session("1330-1600", "", group = G5, inline = "d")
+ac4 = input.color(#c1c4e9, "", group = G5, inline = "d")
+
+int lblOffset = input.int(15, "Label offset (bars right)", minval = 1, maxval = 200)
+
+// ───────────── Helpers ─────────────
+if barstate.isfirst and (not timeframe.isintraday or timeframe.in_seconds() > 300)
+    runtime.error("Use a 5-minute chart or lower.")
+
+int   labelTime = time + lblOffset * timeframe.in_seconds() * 1000
+color NOBG      = color.new(color.black, 100)
+int   DAY_MS    = 24 * 60 * 60 * 1000
+
+fPrice(float p) =>
+    str.tostring(p, "#,##0.00")
+
+fDay(int t) =>
+    int d = dayofweek(t, TZ)
+    d == dayofweek.monday ? "Monday" : d == dayofweek.tuesday ? "Tuesday" : d == dayofweek.wednesday ? "Wednesday" : d == dayofweek.thursday ? "Thursday" : d == dayofweek.friday ? "Friday" : d == dayofweek.saturday ? "Saturday" : "Sunday"
+
+fLine(float p, color col, string sty) =>
+    line.new(time, p, time + 60000, p, xloc = xloc.bar_time, extend = extend.right, color = col, style = sty)
+
+fLabel(float p, string txt, color col) =>
+    label.new(labelTime, p, txt, xloc = xloc.bar_time, style = label.style_label_left, color = NOBG, textcolor = col, size = size.small)
+
+// ───────────── Types and state ─────────────
+type Window
+    bool  active = false
+    float hi
+    float lo
+    int   hiT
+    int   loT
+    box   bx
+
+type Level
+    line  ln
+    label lb
+    float price
+    bool  isHigh
+    color col
+    int   grp
+    int   born
+    bool  claimed = false
+
+var array<line>   drLines  = array.new<line>()
+var array<label>  drLabels = array.new<label>()
+var array<Window> macros   = array.new<Window>()
+var array<Window> sessions = array.new<Window>()
+var array<Level>  levels   = array.new<Level>()
+var array<box>    macBox   = array.new<box>()
+
+if barstate.isfirst
+    for i = 0 to 8
+        macros.push(Window.new())
+    for i = 0 to 3
+        sessions.push(Window.new())
+
+fDrop(int i) =>
+    Level lv = levels.get(i)
+    line.delete(lv.ln)
+    label.delete(lv.lb)
+    levels.remove(i)
+
+// New trading day starts 18:00 NY
+int  tdTime   = time + 6 * 60 * 60 * 1000
+int  tradeKey = year(tdTime, TZ) * 10000 + month(tdTime, TZ) * 100 + dayofmonth(tdTime, TZ)
+bool newDay   = tradeKey != tradeKey[1]
+
+// Wipe yesterday's DR, macro boxes and macro H/L (claimed or not)
+if newDay
+    while drLines.size() > 0
+        line.delete(drLines.pop())
+        label.delete(drLabels.pop())
+    while macBox.size() > 0
+        box.delete(macBox.pop())
+    if levels.size() > 0
+        for i = levels.size() - 1 to 0
+            if levels.get(i).grp == -1
+                fDrop(i)
+    for m in macros
+        m.active := false
+
+// ───────────── 7-9 Dealing Range octants ─────────────
+bool inDR = not na(time(timeframe.period, drSess, TZ))
+var float       drHi     = na
+var float       drLo     = na
+
+if showDR and inDR
+    if not inDR[1]
+        drHi := high
+        drLo := low
+        while drLines.size() > 0
+            line.delete(drLines.pop())
+            label.delete(drLabels.pop())
+        for i = 0 to 8
+            color col = i == 4 ? drMid : drCol
+            drLines.push(fLine(low, col, line.style_dashed))
+            drLabels.push(fLabel(low, "", col))
+    else
+        drHi := math.max(drHi, high)
+        drLo := math.min(drLo, low)
+    if drLines.size() == 9
+        for i = 0 to 8
+            float p = drLo + (drHi - drLo) * i / 8.0
+            line.set_y1(drLines.get(i), p)
+            line.set_y2(drLines.get(i), p)
+            label.set_y(drLabels.get(i), p)
+            string tag = i == 4 ? "  7-9 DR" : ""
+            label.set_text(drLabels.get(i), str.tostring(i / 8.0) + " (" + fPrice(p) + ")" + tag)
+
+// ───────────── RTH ORG CE ─────────────
+// Prior close = last bar before 16:15 NY (the 15:14 CT candle). Open = 09:30 NY (8:30 CT).
+bool inRTH = not na(time(timeframe.period, "0930-1615", TZ))
+int  nyKey = year(time, TZ) * 10000 + month(time, TZ) * 100 + dayofmonth(time, TZ)
+bool newRTH = inRTH and (not inRTH[1] or nyKey != nyKey[1])
+
+var float        rthClose  = na
+var array<line>  orgCE     = array.new<line>()
+var array<line>  orgTop    = array.new<line>()
+var array<line>  orgBot    = array.new<line>()
+var array<label> orgLabels = array.new<label>()
+var array<int>   orgBorn   = array.new<int>()
+
+if showORG and newRTH and not na(rthClose)
+    float ce = math.round_to_mintick(math.avg(rthClose, open))
+    orgCE.push(fLine(ce, orgCol, line.style_solid))
+    orgLabels.push(fLabel(ce, fDay(time) + " RTH ORG CE (" + fPrice(ce) + ")", orgCol))
+    color edge = orgEdges ? color.new(orgCol, 60) : NOBG
+    orgTop.push(fLine(math.max(rthClose, open), edge, line.style_dotted))
+    orgBot.push(fLine(math.min(rthClose, open), edge, line.style_dotted))
+    orgBorn.push(time)
+
+while orgBorn.size() > 0 and time - orgBorn.get(0) >= orgDays * DAY_MS
+    orgBorn.shift()
+    line.delete(orgCE.shift())
+    line.delete(orgTop.shift())
+    line.delete(orgBot.shift())
+    label.delete(orgLabels.shift())
+
+if inRTH
+    rthClose := close
+
+// ───────────── NWOG (Friday close → Sunday open) ─────────────
+bool newWeek = not na(time[1]) and time - time[1] > 40 * 60 * 60 * 1000
+
+var array<box>   nwBoxes  = array.new<box>()
+var array<line>  nwMids   = array.new<line>()
+var array<label> nwLabels = array.new<label>()
+var array<int>   nwBorn   = array.new<int>()
+
+if showNW and newWeek
+    float top = math.max(close[1], open)
+    float bot = math.min(close[1], open)
+    float mid = math.avg(top, bot)
+    nwBoxes.push(box.new(time, top, time + 60000, bot, xloc = xloc.bar_time, extend = extend.right, border_color = NOBG, bgcolor = color.new(nwCol, 90)))
+    nwMids.push(fLine(mid, nwCol, line.style_dashed))
+    nwLabels.push(fLabel(mid, "NWOG " + str.format_time(time, "MM/dd", TZ) + " (" + fPrice(mid) + ")", nwCol))
+    nwBorn.push(time)
+
+while nwBorn.size() > 0 and time - nwBorn.get(0) >= nwWeeks * 7 * DAY_MS
+    nwBorn.shift()
+    box.delete(nwBoxes.shift())
+    line.delete(nwMids.shift())
+    label.delete(nwLabels.shift())
+
+// ───────────── Macros ─────────────
+var array<bool>   mOn   = array.from(on1, on2, on3, on4, on5, on6, on7, on8, on9)
+var array<string> mName = array.from(n1, n2, n3, n4, n5, n6, n7, n8, n9)
+var array<string> mSess = array.from(s1, s2, s3, s4, s5, s6, s7, s8, s9)
+var array<color>  mCol  = array.from(c1, c2, c3, c4, c5, c6, c7, c8, c9)
+
+array<bool> mIn = array.from(not na(time(timeframe.period, s1, TZ)), not na(time(timeframe.period, s2, TZ)), not na(time(timeframe.period, s3, TZ)), not na(time(timeframe.period, s4, TZ)), not na(time(timeframe.period, s5, TZ)), not na(time(timeframe.period, s6, TZ)), not na(time(timeframe.period, s7, TZ)), not na(time(timeframe.period, s8, TZ)), not na(time(timeframe.period, s9, TZ)))
+
+array<bool>   aOn   = array.from(a1, a2, a3, a4)
+array<string> aName = array.from(an1, an2, an3, an4)
+array<color>  aCol  = array.from(ac1, ac2, ac3, ac4)
+array<bool>   aIn   = array.from(not na(time(timeframe.period, as1, TZ)), not na(time(timeframe.period, as2, TZ)), not na(time(timeframe.period, as3, TZ)), not na(time(timeframe.period, as4, TZ)))
+
+// Tracks a window's high/low; returns true on the first bar after it ends
+fTrack(Window w, bool isIn) =>
+    bool ended = false
+    if isIn and not w.active
+        w.active := true
+        w.hi := high
+        w.lo := low
+        w.hiT := time
+        w.loT := time
+    else if isIn
+        if high > w.hi
+            w.hi := high
+            w.hiT := time
+        if low < w.lo
+            w.lo := low
+            w.loT := time
+    else if w.active
+        w.active := false
+        ended := true
+    ended
+
+fLevel(int t0, float p, bool isHigh, string txt, color col, int grp) =>
+    line ln = line.new(t0, p, time, p, xloc = xloc.bar_time, extend = extend.right, color = col, style = line.style_solid)
+    levels.push(Level.new(ln, fLabel(p, txt + " (" + fPrice(p) + ")", col), p, isHigh, col, grp, time))
+
+if showMac
+    for i = 0 to 8
+        Window m = macros.get(i)
+        bool isIn = mOn.get(i) and mIn.get(i)
+        bool started = isIn and not m.active
+        color col = mCol.get(i)
+        bool ended = fTrack(m, isIn)
+        if started
+            m.bx := box.new(time, high, time_close, low, xloc = xloc.bar_time, border_color = color.new(col, 50), bgcolor = color.new(col, 90), text = mName.get(i), text_color = col, text_size = size.small)
+            macBox.push(m.bx)
+        else if isIn
+            box.set_top(m.bx, m.hi)
+            box.set_bottom(m.bx, m.lo)
+            box.set_right(m.bx, time_close)
+        if ended
+            fLevel(m.hiT, m.hi, true, mName.get(i) + " H", col, -1)
+            fLevel(m.loT, m.lo, false, mName.get(i) + " L", col, -1)
+
+// Previous session H/L, added when each session ends
+if showSes
+    for i = 0 to 3
+        Window w = sessions.get(i)
+        if fTrack(w, aOn.get(i) and aIn.get(i))
+            // Replace this session's unclaimed levels; claimed ones are cleared by age below
+            if levels.size() > 0
+                for j = levels.size() - 1 to 0
+                    if levels.get(j).grp == i and not levels.get(j).claimed
+                        fDrop(j)
+            fLevel(w.hiT, w.hi, true, aName.get(i) + " H", aCol.get(i), i)
+            fLevel(w.loT, w.lo, false, aName.get(i) + " L", aCol.get(i), i)
+
+// Claimed session levels are cleared at the 18:00 NY rollover once over a day old
+if levels.size() > 0
+    for i = levels.size() - 1 to 0
+        Level lv = levels.get(i)
+        if lv.grp >= 0 and lv.claimed and newDay and time - lv.born > DAY_MS
+            fDrop(i)
+
+// Claimed levels stay: dotted, 50% transparent, ending at the bar that took them
+for lv in levels
+    bool tapped = lv.isHigh ? high >= lv.price : low <= lv.price
+    if not lv.claimed and tapped
+        lv.claimed := true
+        color faded = color.new(lv.col, 50)
+        line.set_extend(lv.ln, extend.none)
+        line.set_x2(lv.ln, time)
+        line.set_style(lv.ln, line.style_dotted)
+        line.set_color(lv.ln, faded)
+        label.set_x(lv.lb, time)
+        label.set_textcolor(lv.lb, faded)
+
+// ───────────── Upcoming macro slices + keep labels at the right edge ─────────────
+var array<box> slices = array.new<box>()
+
+if barstate.islast
+    while slices.size() > 0
+        box.delete(slices.pop())
+
+    if showMac and showFut
+        for i = 0 to 8
+            if mOn.get(i)
+                string s = mSess.get(i)
+                int sh = int(str.tonumber(str.substring(s, 0, 2)))
+                int sm = int(str.tonumber(str.substring(s, 2, 4)))
+                int eh = int(str.tonumber(str.substring(s, 5, 7)))
+                int em = int(str.tonumber(str.substring(s, 7, 9)))
+                int t0 = timestamp(TZ, year(tdTime, TZ), month(tdTime, TZ), dayofmonth(tdTime, TZ), sh, sm)
+                int dur = ((eh * 60 + em) - (sh * 60 + sm)) * 60000
+                // Only windows still ahead in the current trading day
+                if t0 > time
+                    slices.push(box.new(t0, close * 1.05, t0 + dur, close * 0.95, xloc = xloc.bar_time, border_color = NOBG, bgcolor = color.new(sliceCol, 90), text = mName.get(i), text_color = color.new(sliceCol, 30), text_size = size.small))
+
+    for lb in drLabels
+        label.set_x(lb, labelTime)
+    for lb in orgLabels
+        label.set_x(lb, labelTime)
+    for lb in nwLabels
+        label.set_x(lb, labelTime)
+    for lv in levels
+        if not lv.claimed
+            label.set_x(lv.lb, labelTime)
