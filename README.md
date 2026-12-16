@@ -10,8 +10,8 @@ Marks key ICT levels on NQ/MNQ: 7–9 dealing-range octants, RTH ORG CE, NWOG, m
 
 ## Using a script
 
-Open the `.pine` file you want in TradingView's Pine Editor, then add it to a chart. Check each script's inputs and any chart/timeframe requirements in its source before use.
+Open the `.pine` file you want in Notepad, or an equivalent text editor, then copy and paste it into an empty indicator & add it to a chart. Check each script's inputs and any chart/timeframe requirements in its source before use.
 
-## Adding scripts
+## personal note
 
 Keep each indicator or tool in its own `.pine` file. Add a short entry under **Scripts** describing what it does and any important usage requirements. Keep script-specific instructions with that script rather than making the repository documentation depend on a single indicator.
